@@ -20,8 +20,10 @@ public class CorsConfig {
 
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
+
         CorsConfiguration configuration = new CorsConfiguration();
 
+        // Allowed local frontend origins
         List<String> originPatterns = Arrays.stream(
                         allowedOriginPatterns.split(","))
                 .map(String::trim)
@@ -30,26 +32,38 @@ public class CorsConfig {
 
         configuration.setAllowedOriginPatterns(originPatterns);
 
+        // Allowed HTTP methods
         configuration.setAllowedMethods(Arrays.asList(
-                "GET", "POST", "PUT", "DELETE",
-                "PATCH", "OPTIONS"
+                "GET",
+                "POST",
+                "PUT",
+                "DELETE",
+                "PATCH",
+                "OPTIONS"
         ));
 
+        // Allowed request headers
         configuration.setAllowedHeaders(Arrays.asList(
                 "Authorization",
                 "Content-Type",
                 "X-Requested-With",
                 "Accept",
-                "Origin"
+                "Origin",
+                "Idempotency-Key"
         ));
 
+        // Exposed response headers
         configuration.setExposedHeaders(
                 List.of("Authorization")
         );
 
+        // Allow JWT credentials
         configuration.setAllowCredentials(true);
+
+        // Cache preflight response for one hour
         configuration.setMaxAge(3600L);
 
+        // Register CORS configuration for all endpoints
         UrlBasedCorsConfigurationSource source =
                 new UrlBasedCorsConfigurationSource();
 
